@@ -1,6 +1,6 @@
 const API_KEY = import.meta.env.VITE_API_KEY
 const ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions'
-const MODEL = 'openai/gpt-oss-120b'
+const MODEL = 'llama-3.1-8b-instant'
 
 const PROMPT = `You are a content moderation system.
 
