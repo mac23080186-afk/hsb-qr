@@ -1,6 +1,6 @@
 const API_KEY = import.meta.env.VITE_API_KEY
-const ENDPOINT =
-  `https://generativelanguage.googleapis.com/v1/models/gemini-2.0-flash-lite:generateContent?key=${API_KEY}`
+const ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions'
+const MODEL = 'openai/gpt-oss-120b'
 
 const PROMPT = `You are a content moderation system.
 
@@ -39,17 +39,18 @@ export async function checkContent(content) {
 
     const res = await fetch(ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${API_KEY}`,
+      },
       body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              { text: PROMPT },
-              { text: content },
-            ],
-          },
+        model: MODEL,
+        messages: [
+          { role: 'system', content: PROMPT },
+          { role: 'user', content },
         ],
-        generationConfig: { temperature: 0, maxOutputTokens: 8 },
+        temperature: 0,
+        max_tokens: 8,
       }),
     })
 
@@ -60,11 +61,11 @@ export async function checkContent(content) {
 
     if (!res.ok) {
       const body = await res.json().catch(() => ({}))
-      throw new Error(body?.error?.message ?? `Gemini API error ${res.status}`)
+      throw new Error(body?.error?.message ?? `Groq API error ${res.status}`)
     }
 
     const data = await res.json()
-    const verdict = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim().toUpperCase() ?? ''
+    const verdict = data?.choices?.[0]?.message?.content?.trim().toUpperCase() ?? ''
     const result = verdict.startsWith('BLOCKED') ? 'BLOCKED' : 'SAFE'
     _cache.set(content, result)
     return result
